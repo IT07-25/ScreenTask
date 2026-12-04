@@ -16,6 +16,10 @@ namespace ScreenTask.Core.Network
 
     public static class NetworkHelper
     {
+        // Only 172.16.0.0 – 172.31.255.255
+        private static readonly List<string> Private172Prefixes =
+            Enumerable.Range(16, 16).Select(i => $"172.{i}.").ToList();
+
         public static List<NetworkAdapterInfo> GetAvailableAdapters()
         {
             var list = new List<NetworkAdapterInfo>();
@@ -24,12 +28,7 @@ namespace ScreenTask.Core.Network
             {
                 var interfaces = NetworkInterface.GetAllNetworkInterfaces()
                     .Where(ni => ni.OperationalStatus == OperationalStatus.Up &&
-                                 ni.NetworkInterfaceType != NetworkInterfaceType.Loopback &&
-                                 ni.NetworkInterfaceType != NetworkInterfaceType.Tunnel &&
-                                 !ni.Description.Contains("Virtual", StringComparison.OrdinalIgnoreCase) &&
-                                 !ni.Description.Contains("WSL", StringComparison.OrdinalIgnoreCase) &&
-                                 !ni.Description.Contains("Hyper-V", StringComparison.OrdinalIgnoreCase) &&
-                                 !ni.Description.Contains("Bluetooth", StringComparison.OrdinalIgnoreCase));
+                                 ni.NetworkInterfaceType != NetworkInterfaceType.Loopback);
 
                 foreach (var ni in interfaces)
                 {
@@ -39,7 +38,7 @@ namespace ScreenTask.Core.Network
                         if (addr.Address.AddressFamily == AddressFamily.InterNetwork)
                         {
                             var ip = addr.Address.ToString();
-                            bool isRecommended = ip.StartsWith("192.168.") || ip.StartsWith("10.") || ip.StartsWith("172.");
+                            bool isRecommended = ip.StartsWith("192.168.") || ip.StartsWith("10.") || Private172Prefixes.Any(ip.StartsWith);
                             list.Add(new NetworkAdapterInfo(ni.Name, ip, ni.NetworkInterfaceType, isRecommended));
                         }
                     }
@@ -47,17 +46,10 @@ namespace ScreenTask.Core.Network
             }
             catch { }
 
-            // Always ensure loopback (localhost) is available for offline / local browser testing
-            if (!list.Any(a => a.IpAddress == "127.0.0.1"))
-            {
-                bool isFallbackRecommended = list.Count == 0;
-                list.Add(new NetworkAdapterInfo("Localhost", "127.0.0.1", NetworkInterfaceType.Loopback, isFallbackRecommended));
-            }
 
-            // Order so recommended IPs come first, then interfaces, then loopback
+            // Order so recommended IPs come first, then interfaces
             return list
                 .OrderByDescending(a => a.IsRecommended)
-                .ThenBy(a => a.Type == NetworkInterfaceType.Loopback ? 1 : 0)
                 .ThenBy(a => a.InterfaceName)
                 .ToList();
         }
