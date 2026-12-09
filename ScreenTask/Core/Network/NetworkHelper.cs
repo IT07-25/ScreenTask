@@ -57,8 +57,8 @@ namespace ScreenTask.Core.Network
             // Order so recommended IPs come first, then interfaces, then loopback
             return list
                 .OrderByDescending(a => a.IsRecommended)
-                .ThenBy(a => a.Type == NetworkInterfaceType.Loopback ? 1 : 0)
                 .ThenBy(a => a.InterfaceName)
+                .ThenBy(a => a.Type == NetworkInterfaceType.Loopback ? 1 : 0)
                 .ToList();
         }
     }
