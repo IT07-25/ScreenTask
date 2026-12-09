@@ -775,7 +775,7 @@ namespace ScreenTask
             lblAudioDevice.Name = "lblAudioDevice";
             lblAudioDevice.Size = new Size(313, 23);
             lblAudioDevice.TabIndex = 2;
-            lblAudioDevice.Text = "Audio Source (Loopback / Microphone):";
+            lblAudioDevice.Text = "Audio Source (Microphone):";
             // 
             // panelAudioSelector
             // 

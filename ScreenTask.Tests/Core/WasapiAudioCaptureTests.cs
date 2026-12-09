@@ -9,22 +9,21 @@ namespace ScreenTask.Tests.Core
     public class WasapiAudioCaptureTests
     {
         [Fact]
-        public void GetAudioDevices_IncludesMicrophoneAndSpeakerDefaults()
+        public void GetAudioDevices_ListsOnlyInputDevicesWithDefaultMicrophone()
         {
             var devices = WasapiAudioCaptureService.GetAudioDevices();
 
             Assert.NotNull(devices);
             Assert.NotEmpty(devices);
 
-            // Verify default microphone (input)
-            var defaultMic = devices.FirstOrDefault(d => d.IsInput && d.Id == null);
-            Assert.NotNull(defaultMic);
+            // Verify default microphone (input) is always listed first
+            var defaultMic = devices[0];
+            Assert.True(defaultMic.IsInput);
+            Assert.Null(defaultMic.Id);
             Assert.Contains("Microphone", defaultMic.Name);
 
-            // Verify default speaker / loopback (output)
-            var defaultSpeaker = devices.FirstOrDefault(d => !d.IsInput && d.Id == null);
-            Assert.NotNull(defaultSpeaker);
-            Assert.Contains("Sound", defaultSpeaker.Name);
+            // Output devices (speaker loopback) must not be offered
+            Assert.All(devices, d => Assert.True(d.IsInput));
         }
 
         [Fact]
