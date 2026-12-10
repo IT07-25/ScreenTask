@@ -62,27 +62,8 @@ namespace ScreenTask.Core.Audio
                 }
                 catch { }
 
-                // 2. Output Devices (Speakers / Loopback)
-                MMDevice? defaultSpeaker = null;
-                try
-                {
-                    defaultSpeaker = enumerator.GetDefaultAudioEndpoint(DataFlow.Render, Role.Multimedia);
-                }
-                catch { }
-
-                var defaultSpeakerName = defaultSpeaker != null ? $"🔊 Default System Sound ({defaultSpeaker.FriendlyName})" : "🔊 Default System Sound (Loopback)";
-                list.Add(new(null, defaultSpeakerName, false, defaultSpeaker));
-
-                try
-                {
-                    var renderEndpoints = enumerator.EnumerateAudioEndPoints(DataFlow.Render, DeviceState.Active);
-                    foreach (var endpoint in renderEndpoints)
-                    {
-                        if (defaultSpeaker != null && endpoint.ID == defaultSpeaker.ID) continue;
-                        list.Add(new(endpoint.ID, $"🔊 {endpoint.FriendlyName}", false, endpoint));
-                    }
-                }
-                catch { }
+                // Output devices (speaker loopback) are intentionally not listed:
+                // loopback capture delivers no audio, so only real input devices are offered.
             }
             catch { }
 
