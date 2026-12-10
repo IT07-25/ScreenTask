@@ -65,6 +65,7 @@ namespace ScreenTask
         public bool SuppressModalDialogsForTesting { get; set; }
         public AppSettings CurrentSettings => _currentSettings;
         public string? CustomSettingsFilePath { get; set; }
+        private static event Action<string>? _onLogMessage;
 
         public frmMain()
         {
@@ -104,6 +105,7 @@ namespace ScreenTask
             Load += frmMain_Load;
             FormClosing += frmMain_FormClosing;
             Resize += frmMain_Resize;
+            _onLogMessage += Log;
 
             tabControlMain.SelectedIndexChanged += (s, e) =>
             {
@@ -1422,6 +1424,7 @@ namespace ScreenTask
             }
         }
 
+
         public void Log(string message)
         {
             if (IsDisposed || txtLog.IsDisposed) return;
@@ -1445,6 +1448,9 @@ namespace ScreenTask
             }
             catch { }
         }
+
+        // global debug method - frmMain.AppenToLog(messageString)
+        public static void AppendToLog(string message) => _onLogMessage?.Invoke(message);
 
         internal FeedbackDiagnosticsSnapshot BuildFeedbackDiagnosticsSnapshot()
         {
